@@ -139,6 +139,12 @@
   <script>
     document.getElementById('meetingForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+
+      const token = sessionStorage.getItem('google_token');
+      if (!token) {
+        window.location.href = 'login.html';
+        return;
+      }
       
       // Get form values
       const district = document.getElementById('district').value;
@@ -164,6 +170,7 @@
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token,
           },
           body: JSON.stringify({
             function: 'createMeeting',
