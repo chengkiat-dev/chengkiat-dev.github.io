@@ -89,7 +89,9 @@
 </head>
 <body>
   <div style="text-align: right; margin-bottom: 20px;">
-    <a href="#" onclick="signOut(); return false;" style="color: #d32f2f; text-decoration: none;">Sign Out</a>
+    <a href="#" onclick="signOut(); return false;" style="color: #d32f2f; text-decoration: none;">
+      Sign Out (Logged in as: <span id="userEmail"></span>)
+    </a>
   </div>
 
   <h1>Create New Meeting</h1>
@@ -237,6 +239,20 @@
     nextHour.setHours(now.getHours() + 1, 0, 0, 0);
     document.getElementById('meetingTime').value = 
       nextHour.toTimeString().substring(0, 5);
+
+    function updateSignedInUser() {
+      const token = sessionStorage.getItem('google_token');
+      if (!token) return;
+
+      try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        document.getElementById('userEmail').textContent = payload.email || 'User';
+      } catch (error) {
+        console.error('Error parsing sign-in token:', error);
+      }
+    }
+
+    updateSignedInUser();
 
     function signOut() {
       sessionStorage.removeItem('google_token');
