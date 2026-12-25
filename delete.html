@@ -323,6 +323,12 @@
       // Show loading state
       tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Loading meetings...</td></tr>';
       clearSelection();
+
+      const token = sessionStorage.getItem('google_token');
+      if (!token) {
+        window.location.href = 'login.html';
+        return;
+      }
       
       try {
         const PROXY_URL = 'https://cloudflareworker.chengkiat-ck.workers.dev/';
@@ -330,6 +336,7 @@
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token,
           },
           body: JSON.stringify({
             function: 'listMeetings',
@@ -405,6 +412,12 @@
     
     async function deleteSelectedMeeting() {
       if (!selectedMeetingId) return;
+
+      const token = sessionStorage.getItem('google_token');
+      if (!token) {
+        window.location.href = 'login.html';
+        return;
+      }
       
       const messageEl = document.getElementById('message');
       const deleteBtn = document.getElementById('deleteSelectedBtn');
@@ -418,6 +431,7 @@
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token,
           },
           body: JSON.stringify({
             function: 'deleteMeeting',
