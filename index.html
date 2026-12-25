@@ -85,26 +85,36 @@
   </main>
 
   <script>
+    const PERMISSIONS_CACHE_KEY = 'meeting_permissions_cache';
+    const PERMISSIONS_CACHE_TTL_MS = 5 * 60 * 1000;
     const token = sessionStorage.getItem('google_token');
 
     if (!token) {
       window.location.replace('login.html');
     } else {
+      let signedInEmail = '';
       try {
         const encodedPayload = token.split('.')[1]
           .replace(/-/g, '+')
           .replace(/_/g, '/');
         const payload = JSON.parse(atob(encodedPayload));
-        document.getElementById('userEmail').textContent = payload.email || 'User';
+        signedInEmail = (payload.email || '').trim().toLowerCase();
+        document.getElementById('userEmail').textContent = signedInEmail || 'User';
       } catch (error) {
         document.getElementById('userEmail').textContent = 'User';
       }
 
-      loadPermissions(token);
+      loadPermissions(token, signedInEmail);
     }
 
-    async function loadPermissions(token) {
+    async function loadPermissions(token, email) {
       const message = document.getElementById('permissionMessage');
+      const cached = getCachedPermissions(email);
+
+      if (cached) {
+        displayPermissions(cached);
+        return;
+      }
 
       try {
         const response = await fetch('https://cloudflareworker.chengkiat-ck.workers.dev/', {
@@ -124,27 +134,61 @@
           throw new Error(result.message || 'Permission lookup failed');
         }
 
-        const permissions = result.data;
-        document.getElementById('viewLink').hidden = permissions.canView !== true;
-        document.getElementById('createLink').hidden = permissions.canCreate !== true;
-        document.getElementById('deleteLink').hidden = permissions.canDelete !== true;
-
-        const pageLinks = document.getElementById('pageLinks');
-        const hasPageAccess = permissions.canView || permissions.canCreate || permissions.canDelete;
-        pageLinks.hidden = !hasPageAccess;
-
-        if (!hasPageAccess) {
-          message.textContent = 'Your account does not have access to any pages.';
-          message.hidden = false;
-        }
+        sessionStorage.setItem(PERMISSIONS_CACHE_KEY, JSON.stringify({
+          email: email,
+          cachedAt: Date.now(),
+          permissions: result.data,
+        }));
+        displayPermissions(result.data);
       } catch (error) {
         message.textContent = 'Could not load your permissions. Please sign in again or contact an administrator.';
         message.hidden = false;
       }
     }
 
+    function getCachedPermissions(email) {
+      if (!email) return null;
+
+      try {
+        const cached = JSON.parse(sessionStorage.getItem(PERMISSIONS_CACHE_KEY) || 'null');
+        if (
+          cached &&
+          cached.email === email &&
+          Date.now() - cached.cachedAt < PERMISSIONS_CACHE_TTL_MS &&
+          cached.permissions
+        ) {
+          return cached.permissions;
+        }
+      } catch (error) {
+        sessionStorage.removeItem(PERMISSIONS_CACHE_KEY);
+      }
+
+      return null;
+    }
+
+    function displayPermissions(permissions) {
+      const message = document.getElementById('permissionMessage');
+      message.hidden = true;
+      message.textContent = '';
+
+        document.getElementById('viewLink').hidden = permissions.canView !== true;
+        document.getElementById('createLink').hidden = permissions.canCreate !== true;
+        document.getElementById('deleteLink').hidden = permissions.canDelete !== true;
+
+        const pageLinks = document.getElementById('pageLinks');
+        const hasPageAccess = permissions.canView === true ||
+          permissions.canCreate === true || permissions.canDelete === true;
+        pageLinks.hidden = !hasPageAccess;
+
+        if (!hasPageAccess) {
+          message.textContent = 'Your account does not have access to any pages.';
+          message.hidden = false;
+        }
+    }
+
     function signOut() {
       sessionStorage.removeItem('google_token');
+      sessionStorage.removeItem(PERMISSIONS_CACHE_KEY);
       window.location.replace('login.html');
     }
   </script>
