@@ -127,6 +127,23 @@
     button:hover {
       background: #3367d6;
     }
+
+    .back-button {
+      display: inline-block;
+      background: #6c757d;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+      text-decoration: none;
+      transition: background 0.3s;
+    }
+
+    .back-button:hover {
+      background: #5f6368;
+    }
     
     #message {
       margin-top: 20px;
@@ -199,7 +216,7 @@
 </head>
 <body>
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-    <a href="index.html" style="background: #4285f4; color: white; padding: 10px 20px; border-radius: 4px; text-decoration: none; font-size: 16px;">&lt; Back</a>
+    <a class="back-button" href="index.html">&lt; Back</a>
     <a href="#" onclick="signOut(); return false;" style="color: #d32f2f; text-decoration: none;">
       Sign Out (Logged in as: <span id="userEmail"></span>)
     </a>
