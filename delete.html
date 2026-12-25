@@ -198,6 +198,10 @@
   </style>
 </head>
 <body>
+  <div style="text-align: right; margin-bottom: 20px;">
+    <a href="#" onclick="signOut(); return false;" style="color: #d32f2f; text-decoration: none;">Sign Out</a>
+  </div>
+
   <h1>Delete Meeting Records</h1>
   
   <!-- Filter Controls -->
@@ -483,6 +487,11 @@
       
       // Reset selected meeting ID
       selectedMeetingId = null;
+    }
+
+    function signOut() {
+      sessionStorage.removeItem('google_token');
+      window.location.href = 'login.html';
     }
   </script>
 </body>

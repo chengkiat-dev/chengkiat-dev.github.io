@@ -88,6 +88,10 @@
   </style>
 </head>
 <body>
+  <div style="text-align: right; margin-bottom: 20px;">
+    <a href="#" onclick="signOut(); return false;" style="color: #d32f2f; text-decoration: none;">Sign Out</a>
+  </div>
+
   <h1>Create New Meeting</h1>
   
   <form id="meetingForm">
@@ -233,6 +237,11 @@
     nextHour.setHours(now.getHours() + 1, 0, 0, 0);
     document.getElementById('meetingTime').value = 
       nextHour.toTimeString().substring(0, 5);
+
+    function signOut() {
+      sessionStorage.removeItem('google_token');
+      window.location.href = 'login.html';
+    }
 
   </script>
 </body>
